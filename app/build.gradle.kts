@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+}
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -22,7 +29,7 @@ android {
         buildConfigField(
             "String",
             "API_KEY",
-            "\"${providers.gradleProperty("API_KEY_VALUE").orElse("")}\""
+            "\"${localProperties.getProperty("API_KEY", "")}\""
         )
 
     }

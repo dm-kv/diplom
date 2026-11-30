@@ -1,0 +1,9 @@
+package ru.netology.nework.repository
+
+import ru.netology.nework.data.dto.Post
+
+interface PostRepository {
+    suspend fun getLatest(): List<Post>
+    suspend fun getBefore(id: Long): List<Post>
+    suspend fun getAfter(id: Long): List<Post>
+}

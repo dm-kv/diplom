@@ -3,4 +3,7 @@
     <string name="posts">Посты</string>
     <string name="events">События</string>
     <string name="users">Пользователи</string>
+    <string name="avatar">Аватар автора</string>
+    <string name="like">Нравится</string>
+    <string name="error_loading">Ошибка загрузки</string>
 </resources>
