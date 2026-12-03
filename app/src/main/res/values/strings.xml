@@ -6,4 +6,7 @@
     <string name="avatar">Аватар автора</string>
     <string name="like">Нравится</string>
     <string name="error_loading">Ошибка загрузки</string>
+    <string name="registration">Регистрация</string>
+    <string name="avatar_preview">Предпросмотр аватара</string>
+    <string name="choose_photo">Выбрать фото</string>
 </resources>

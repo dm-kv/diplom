@@ -4,6 +4,8 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import ru.netology.nework.repository.AuthRepository
+import ru.netology.nework.repository.AuthRepositoryImpl
 import ru.netology.nework.repository.PostRepositoryImpl
 import ru.netology.nework.repository.PostRepository
 import javax.inject.Singleton
@@ -15,4 +17,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindsPostRepository(impl: PostRepositoryImpl): PostRepository
+
+
+    @Binds
+    @Singleton
+    abstract fun bindsAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 }

@@ -5,42 +5,62 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
-import ru.netology.nework.api.UsersApiService
-import ru.netology.nework.data.auth.AuthStore
+import retrofit2.HttpException
+import ru.netology.nework.repository.AuthRepository
 import javax.inject.Inject
+import android.net.Uri
 
 @HiltViewModel
 class RegistrationViewModel @Inject constructor(
-    private val api: UsersApiService,
-    private val auth: AuthStore,
+    private val repository: AuthRepository,
 ) : ViewModel() {
 
     val success = MutableStateFlow(false)
     val error = MutableStateFlow<String?>(null)
+    private var avatarUri: Uri? = null
 
-    fun register(name: String, login: String, pass: String) {
+    fun setAvatarUri(uri: Uri) {
+        avatarUri = uri
+    }
+
+    fun register(
+        name: String,
+        login: String,
+        pass: String,
+        confirmPass: String,
+    ) {
         viewModelScope.launch {
+            if (name.isBlank()) {
+                error.value = "Имя не может быть пустым"
+                return@launch
+            }
+            if (login.isBlank()) {
+                error.value = "Логин не может быть пустым"
+                return@launch
+            }
+            if (pass.isBlank() || pass.length < 6) {
+                error.value = "Пароль должен быть не короче 6 символов"
+                return@launch
+            }
+            if (pass != confirmPass) {
+                error.value = "Пароли не совпадают"
+                return@launch
+            }
+
             try {
-                val mediaType = "text/plain".toMediaType()
-                val token = api.register(
-                    login = login.toRequestBody(mediaType),
-                    pass = pass.toRequestBody(mediaType),
-                    name = name.toRequestBody(mediaType),
-                    file = null,
-                )
-                auth.token = token.token
-                auth.id = token.id
+                repository.register(login = login, pass = pass, name = name)
                 success.value = true
             } catch (e: Exception) {
-                error.value = if (e is retrofit2.HttpException && e.code() == 403) {
-                    "Пользователь с таким логином уже зарегистрирован"
+                error.value = if (e is HttpException) {
+                    "Ошибка регистрации (${e.code()}): проверьте данные"
                 } else {
-                    "Ошибка сети. Попробуйте ещё раз"
+                    "Сетевая ошибка. Попробуйте позже"
                 }
             }
         }
+    }
+
+    fun resetError() {
+        error.value = null
     }
 }

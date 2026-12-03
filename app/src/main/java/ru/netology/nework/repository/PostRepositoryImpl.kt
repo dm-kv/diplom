@@ -18,4 +18,13 @@ class PostRepositoryImpl @Inject constructor(
 
     override suspend fun getAfter(id: Long): List<Post> =
         api.getAfter(id)
+
+    override suspend fun save(post: Post): Post =
+        api.save(post)
+
+    override suspend fun likeById(id: Long): Post =
+        api.likeById(id)
+
+    override suspend fun deleteById(id: Long) =
+        api.deleteById(id)
 }

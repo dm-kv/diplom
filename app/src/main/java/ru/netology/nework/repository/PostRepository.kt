@@ -6,4 +6,7 @@ interface PostRepository {
     suspend fun getLatest(): List<Post>
     suspend fun getBefore(id: Long): List<Post>
     suspend fun getAfter(id: Long): List<Post>
+    suspend fun save(post: Post): Post
+    suspend fun likeById(id: Long): Post
+    suspend fun deleteById(id: Long)
 }

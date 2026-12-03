@@ -13,6 +13,7 @@ import ru.netology.nework.data.auth.AuthStore
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 import ru.netology.nework.BuildConfig
+import ru.netology.nework.data.auth.AuthInterceptor
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -21,14 +22,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(auth: AuthStore): OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor { chain ->
-            val builder = chain.request().newBuilder()
-                .addHeader("Api-Key", BuildConfig.API_KEY)
-            // auth.token?.let { builder.addHeader("Authorization", "Bearer $it") }
-            chain.proceed(builder.build())
-        }
+        .addInterceptor(AuthInterceptor(auth))
         .addInterceptor(HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
+            else HttpLoggingInterceptor.Level.NONE
         })
         .connectTimeout(15, TimeUnit.SECONDS)
         .build()

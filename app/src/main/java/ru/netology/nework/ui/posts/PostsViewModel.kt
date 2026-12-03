@@ -2,15 +2,15 @@ package ru.netology.nework.ui.posts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.netology.nework.data.dto.Post
-import ru.netology.nework.repository.PostRepositoryImpl
 import javax.inject.Inject
 import android.util.Log
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ru.netology.nework.repository.PostRepository
 
 data class FeedModel(
     val posts: List<Post> = emptyList(),
@@ -25,7 +25,7 @@ sealed interface FeedState {
 
 @HiltViewModel
 class PostsViewModel @Inject constructor(
-    private val repository: PostRepositoryImpl,
+    private val repository: PostRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<FeedState>(FeedState.Loading)

@@ -18,8 +18,8 @@ data class Post(
 )
 
 data class Coordinates(
-    val lat: String,
-    val long: String,
+    val lat: Double,
+    val long: Double,
 )
 
 data class Attachment(
