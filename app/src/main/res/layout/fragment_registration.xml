@@ -34,7 +34,7 @@
             android:layout_height="48dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_camera"
-            android:tint="?attr/colorOnSurfaceVariant" />
+            app:tint="?attr/colorOnSurfaceVariant" />
     </FrameLayout>
 
     <com.google.android.material.textfield.TextInputLayout

@@ -7,7 +7,20 @@
     <fragment
         android:id="@+id/postsFragment"
         android:name="ru.netology.nework.ui.posts.PostsFragment"
-        android:label="@string/posts" />
+        android:label="@string/posts">
+
+        <action
+            android:id="@+id/action_postsFragment_to_loginFragment"
+            app:destination="@id/loginFragment" />
+
+        <action
+            android:id="@+id/action_postsFragment_to_registrationFragment"
+            app:destination="@id/registrationFragment" />
+
+        <action
+            android:id="@+id/action_postsFragment_to_profileFragment"
+            app:destination="@id/profileFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/eventsFragment"
@@ -22,15 +35,37 @@
     <fragment
         android:id="@+id/loginFragment"
         android:name="ru.netology.nework.ui.auth.LoginFragment"
-        android:label="Вход" />
+        android:label="Вход">
+
+        <action
+            android:id="@+id/action_loginFragment_to_postsFragment"
+            app:destination="@id/postsFragment"
+            app:popUpTo="@id/postsFragment"
+            app:popUpToInclusive="false" />
+    </fragment>
 
     <fragment
         android:id="@+id/registrationFragment"
         android:name="ru.netology.nework.ui.auth.RegistrationFragment"
         android:label="@string/registration">
+
         <action
             android:id="@+id/action_registrationFragment_to_postsFragment"
-            app:destination="@id/postsFragment" />
+            app:destination="@id/postsFragment"
+            app:popUpTo="@id/postsFragment"
+            app:popUpToInclusive="false" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="ru.netology.nework.ui.profile.ProfileFragment"
+        android:label="Профиль">
+
+        <action
+            android:id="@+id/action_profileFragment_to_postsFragment"
+            app:destination="@id/postsFragment"
+            app:popUpTo="@id/postsFragment"
+            app:popUpToInclusive="false" />
     </fragment>
 
 </navigation>

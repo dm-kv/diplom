@@ -21,6 +21,10 @@ import kotlinx.coroutines.flow.onEach
 import ru.netology.nework.R
 import ru.netology.nework.databinding.FragmentPostsBinding
 import android.widget.Toast
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
+import ru.netology.nework.data.auth.AuthStore
+import jakarta.inject.Inject
 
 @AndroidEntryPoint
 class PostsFragment : Fragment() {
@@ -30,9 +34,14 @@ class PostsFragment : Fragment() {
 
     private val viewModel: PostsViewModel by viewModels()
 
+    @Inject
+    lateinit var authStore: AuthStore
+
     private val adapter = PostsAdapter { post ->
         Toast.makeText(requireContext(), "Клик по посту ${post.id}", Toast.LENGTH_SHORT).show()
     }
+
+    private var authenticated: Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -49,13 +58,34 @@ class PostsFragment : Fragment() {
         binding.list.layoutManager = LinearLayoutManager(requireContext())
         binding.list.adapter = adapter
 
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                authStore.auth.collect { state ->
+                    val newState = state.authenticated
+                    if (newState != authenticated) {
+                        authenticated = newState
+                        requireActivity().invalidateOptionsMenu()
+                    }
+                }
+            }
+        }
+
         requireActivity().addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                 menuInflater.inflate(R.menu.menu_main, menu)
+                menu.findItem(R.id.nav_registration)?.isVisible = !authenticated
+                menu.findItem(R.id.nav_login)?.isVisible = !authenticated
             }
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean =
                 when (menuItem.itemId) {
+                    R.id.nav_profile ->
+                        if (authenticated) {
+                            findNavController().navigate(R.id.profileFragment)
+                            true
+                        } else {
+                            false
+                        }
                     R.id.nav_registration -> {
                         findNavController().navigate(R.id.registrationFragment)
                         true

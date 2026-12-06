@@ -9,4 +9,11 @@
     <string name="registration">Регистрация</string>
     <string name="avatar_preview">Предпросмотр аватара</string>
     <string name="choose_photo">Выбрать фото</string>
+    <string name="profile">Профиль</string>
+    <string name="login">Вход</string>
+    <string name="name">Имя</string>
+    <string name="job">Должность</string>
+    <string name="save">Сохранить</string>
+    <string name="logout">Выйти</string>
+    <string name="saved">Изменения сохранены</string>
 </resources>

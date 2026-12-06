@@ -1,30 +1,33 @@
 package ru.netology.nework.repository
 
+import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import ru.netology.nework.api.UsersApiService
-import jakarta.inject.Inject
+import ru.netology.nework.data.auth.AuthState
 import ru.netology.nework.data.auth.AuthStore
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
 
 @Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val api: UsersApiService,
-    private val auth: AuthStore,
+    private val authStore: AuthStore,
 ) : AuthRepository {
 
     override suspend fun register(login: String, pass: String, name: String) {
-        val token = api.register(
+        val dto = api.register(
             login.toRequestBody(), pass.toRequestBody(), name.toRequestBody(), null
         )
-        auth.saveToken(token.token)
-        auth.saveId(token.id)
+        authStore.save(
+            AuthState(id = dto.id, token = dto.token, avatar = dto.avatar)
+        )
     }
 
     override suspend fun authenticate(login: String, pass: String) {
-        val token = api.authenticate(login.toRequestBody(), pass.toRequestBody())
-        auth.saveToken(token.token)
-        auth.saveId(token.id)
+        val dto = api.authenticate(login.toRequestBody(), pass.toRequestBody())
+        authStore.save(
+            AuthState(id = dto.id, token = dto.token, avatar = dto.avatar)
+        )
     }
 
     private fun String.toRequestBody() =

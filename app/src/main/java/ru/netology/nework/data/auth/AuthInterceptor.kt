@@ -5,12 +5,13 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
 
-class AuthInterceptor(private val auth: AuthStore) : Interceptor {
+class AuthInterceptor(private val authStore: AuthStore) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val builder = chain.request().newBuilder()
 
-        val token = runBlocking { auth.token.first() }
+        val state = runBlocking { authStore.auth.first() }
+        val token = state.token
         if (!token.isNullOrBlank()) {
             builder.header("Authorization", token)
         }

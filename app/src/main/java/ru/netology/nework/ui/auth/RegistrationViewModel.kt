@@ -38,8 +38,8 @@ class RegistrationViewModel @Inject constructor(
                 error.value = "Логин не может быть пустым"
                 return@launch
             }
-            if (pass.isBlank() || pass.length < 6) {
-                error.value = "Пароль должен быть не короче 6 символов"
+            if (pass.isBlank() || pass.length < 7) {
+                error.value = "Пароль должен быть не короче 7 символов"
                 return@launch
             }
             if (pass != confirmPass) {
