@@ -9,11 +9,11 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import ru.netology.nework.api.PostsApiService
-import ru.netology.nework.data.auth.AuthStore
-import java.util.concurrent.TimeUnit
-import javax.inject.Singleton
-import ru.netology.nework.BuildConfig
+import ru.netology.nework.api.UsersApiService
 import ru.netology.nework.data.auth.AuthInterceptor
+import ru.netology.nework.data.auth.AuthStore
+import ru.netology.nework.data.network.ApiKeyInterceptor
+import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -21,14 +21,16 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(auth: AuthStore): OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor(AuthInterceptor(auth))
-        .addInterceptor(HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
-            else HttpLoggingInterceptor.Level.NONE
-        })
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .build()
+    fun provideOkHttpClient(auth: AuthStore): OkHttpClient {
+        val logging = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+        return OkHttpClient.Builder()
+            .addInterceptor(ApiKeyInterceptor())
+            .addInterceptor(AuthInterceptor(auth))
+            .addInterceptor(logging)
+            .build()
+    }
 
     @Provides
     @Singleton
@@ -42,4 +44,9 @@ object NetworkModule {
     @Singleton
     fun providePostsApi(retrofit: Retrofit): PostsApiService =
         retrofit.create(PostsApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideUsersApi(retrofit: Retrofit): UsersApiService =
+        retrofit.create(UsersApiService::class.java)
 }

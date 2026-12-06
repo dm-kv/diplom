@@ -9,6 +9,9 @@ import coil.load
 import ru.netology.nework.R
 import ru.netology.nework.data.dto.Post
 import ru.netology.nework.databinding.ItemPostBinding
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class PostsAdapter(
     private val onLikeClick: (Post) -> Unit,
@@ -30,12 +33,15 @@ class PostsAdapter(
         private val onLikeClick: (Post) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
 
+        private val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+            .withZone(ZoneId.systemDefault())
+
         fun bind(post: Post) {
             binding.apply {
                 author.text = post.author
-                published.text = post.published
                 content.text = post.content
-                likes.text = post.likeOwnerIds.size.toString()
+                likes.text = post.likes.toString()
+                published.text = formatter.format(Instant.parse(post.published))
 
                 avatar.load(post.authorAvatar) {
                     placeholder(R.drawable.ic_account)
