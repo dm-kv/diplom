@@ -5,10 +5,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import coil.load
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -17,8 +21,6 @@ import ru.netology.nework.R
 import ru.netology.nework.data.auth.AuthStore
 import ru.netology.nework.databinding.FragmentProfileBinding
 import javax.inject.Inject
-import androidx.core.view.isVisible
-import androidx.navigation.fragment.findNavController
 
 @AndroidEntryPoint
 class ProfileFragment : Fragment() {
@@ -30,6 +32,13 @@ class ProfileFragment : Fragment() {
 
     @Inject
     lateinit var authStore: AuthStore
+
+    private val pickAvatar =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri ?: return@registerForActivityResult
+            binding.avatar.setImageURI(uri) // мгновенное превью, пока уходит PATCH
+            viewModel.updateAvatar(uri)
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -59,6 +68,19 @@ class ProfileFragment : Fragment() {
         viewModel.saved.onEach {
             Toast.makeText(requireContext(), R.string.saved, Toast.LENGTH_SHORT).show()
         }.launchIn(viewLifecycleOwner.lifecycleScope)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.error.collect { message ->
+                message?.let {
+                    Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show()
+                    viewModel.resetError()
+                }
+            }
+        }
+
+        binding.avatar.setOnClickListener {
+            pickAvatar.launch("image/*")
+        }
 
         binding.saveButton.setOnClickListener {
             viewModel.save(

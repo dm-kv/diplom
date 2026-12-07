@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -23,15 +24,13 @@ class RegistrationFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel by viewModels<RegistrationViewModel>()
 
-    private val pickPhotoLauncher = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let {
-            binding.avatarPreview.setImageURI(it)
-            binding.cameraIcon.visibility = View.GONE
-            viewModel.setAvatarUri(it)
+    private val pickAvatar =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri ?: return@registerForActivityResult
+            viewModel.setAvatarUri(uri)
+            binding.avatarPreview.setImageURI(uri)
+            binding.cameraIcon.isVisible = false
         }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -46,7 +45,7 @@ class RegistrationFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.avatarFrame.setOnClickListener {
-            pickPhotoLauncher.launch("image/*")
+            pickAvatar.launch("image/*")
         }
 
         binding.registerButton.setOnClickListener {

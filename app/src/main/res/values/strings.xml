@@ -16,4 +16,10 @@
     <string name="save">Сохранить</string>
     <string name="logout">Выйти</string>
     <string name="saved">Изменения сохранены</string>
+    <string name="sign_in_required">Требуется вход</string>
+    <string name="sign_in_required_text">Чтобы создавать посты, войдите в аккаунт или зарегистрируйтесь</string>
+    <string name="sign_in">Войти</string>
+    <string name="cancel">Отмена</string>
+    <string name="event_create_placeholder">Экран создания события</string>
+    <string name="add_post">Новый пост</string>
 </resources>

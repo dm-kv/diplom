@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph_main"
     app:startDestination="@id/postsFragment">
 
@@ -68,4 +69,15 @@
             app:popUpToInclusive="false" />
     </fragment>
 
+    <fragment
+        android:id="@+id/postCreateFragment"
+        android:name="ru.netology.nework.ui.posts.PostCreateFragment"
+        android:label="Новый пост"
+        tools:layout="@layout/fragment_post_create" />
+
+    <fragment
+        android:id="@+id/eventCreateFragment"
+        android:name="ru.netology.nework.ui.events.EventCreateFragment"
+        android:label="Новое событие"
+        tools:layout="@layout/fragment_event_create" />
 </navigation>

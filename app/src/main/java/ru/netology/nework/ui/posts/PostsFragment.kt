@@ -2,29 +2,26 @@ package ru.netology.nework.ui.posts
 
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.MenuProvider
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
+import jakarta.inject.Inject
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import ru.netology.nework.R
-import ru.netology.nework.databinding.FragmentPostsBinding
-import android.widget.Toast
-import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
+import ru.netology.nework.R
 import ru.netology.nework.data.auth.AuthStore
-import jakarta.inject.Inject
+import ru.netology.nework.databinding.FragmentPostsBinding
 
 @AndroidEntryPoint
 class PostsFragment : Fragment() {
@@ -64,39 +61,10 @@ class PostsFragment : Fragment() {
                     val newState = state.authenticated
                     if (newState != authenticated) {
                         authenticated = newState
-                        requireActivity().invalidateOptionsMenu()
                     }
                 }
             }
         }
-
-        requireActivity().addMenuProvider(object : MenuProvider {
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                menuInflater.inflate(R.menu.menu_main, menu)
-                menu.findItem(R.id.nav_registration)?.isVisible = !authenticated
-                menu.findItem(R.id.nav_login)?.isVisible = !authenticated
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean =
-                when (menuItem.itemId) {
-                    R.id.nav_profile ->
-                        if (authenticated) {
-                            findNavController().navigate(R.id.profileFragment)
-                            true
-                        } else {
-                            false
-                        }
-                    R.id.nav_registration -> {
-                        findNavController().navigate(R.id.registrationFragment)
-                        true
-                    }
-                    R.id.nav_login -> {
-                        findNavController().navigate(R.id.loginFragment)
-                        true
-                    }
-                    else -> false
-                }
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         viewModel.state.onEach { state ->
             binding.progress.isVisible = state is FeedState.Loading
@@ -105,6 +73,17 @@ class PostsFragment : Fragment() {
                 adapter.submitList(state.data.posts)
             }
         }.launchIn(viewLifecycleOwner.lifecycleScope)
+    }
+
+    private fun showSignInDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.sign_in_required)
+            .setMessage(R.string.sign_in_required_text)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.sign_in) { _, _ ->
+                findNavController().navigate(R.id.loginFragment)
+            }
+            .show()
     }
 
     override fun onDestroyView() {

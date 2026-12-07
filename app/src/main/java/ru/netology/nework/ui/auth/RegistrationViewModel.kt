@@ -1,17 +1,21 @@
 package ru.netology.nework.ui.auth
 
+import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
+import ru.netology.nework.data.MediaHelper
 import ru.netology.nework.repository.AuthRepository
 import javax.inject.Inject
-import android.net.Uri
 
 @HiltViewModel
 class RegistrationViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val repository: AuthRepository,
 ) : ViewModel() {
 
@@ -47,15 +51,26 @@ class RegistrationViewModel @Inject constructor(
                 return@launch
             }
 
-            try {
-                repository.register(login = login, pass = pass, name = name)
-                success.value = true
-            } catch (e: Exception) {
-                error.value = if (e is HttpException) {
-                    "Ошибка регистрации (${e.code()}): проверьте данные"
-                } else {
-                    "Сетевая ошибка. Попробуйте позже"
+            val avatarPart = avatarUri?.let { uri ->
+                val part = MediaHelper.imageToPart(context, uri, "file")
+                if (part == null) {
+                    error.value = "Аватар должен быть в формате JPEG или PNG, не больше 2048×2048 и 15 МБ"
+                    return@launch
                 }
+                part
+            }
+
+            try {
+                repository.register(login = login, pass = pass, name = name, avatar = avatarPart)
+                success.value = true
+            } catch (e: HttpException) {
+                error.value = if (e.code() == 400) {
+                    "Пользователь с таким логином уже зарегистрирован"
+                } else {
+                    "Ошибка регистрации (${e.code()}): проверьте данные"
+                }
+            } catch (e: Exception) {
+                error.value = "Сетевая ошибка. Попробуйте позже"
             }
         }
     }
