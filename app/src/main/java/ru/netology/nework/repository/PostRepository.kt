@@ -1,5 +1,7 @@
 package ru.netology.nework.repository
 
+import okhttp3.MultipartBody
+import ru.netology.nework.data.dto.MediaUpload
 import ru.netology.nework.data.dto.Post
 
 interface PostRepository {
@@ -9,4 +11,6 @@ interface PostRepository {
     suspend fun save(post: Post): Post
     suspend fun likeById(id: Long): Post
     suspend fun deleteById(id: Long)
+    suspend fun dislikeById(id: Long): Post
+    suspend fun uploadMedia(part: MultipartBody.Part): MediaUpload
 }

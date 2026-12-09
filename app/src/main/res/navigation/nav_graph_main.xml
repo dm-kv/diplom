@@ -21,6 +21,10 @@
         <action
             android:id="@+id/action_postsFragment_to_profileFragment"
             app:destination="@id/profileFragment" />
+
+        <action
+            android:id="@+id/action_postsFragment_to_postCreateFragment"
+            app:destination="@id/postCreateFragment" />
     </fragment>
 
     <fragment
@@ -72,8 +76,45 @@
     <fragment
         android:id="@+id/postCreateFragment"
         android:name="ru.netology.nework.ui.posts.PostCreateFragment"
-        android:label="Новый пост"
-        tools:layout="@layout/fragment_post_create" />
+        tools:layout="@layout/fragment_post_create">
+
+        <argument
+            android:name="postId"
+            android:defaultValue="0L"
+            app:argType="long" />
+
+        <argument
+            android:name="content"
+            android:defaultValue=""
+            app:argType="string" />
+
+        <argument
+            android:name="link"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <argument
+            android:name="attachmentUrl"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <argument
+            android:name="authorId"
+            android:defaultValue="0L"
+            app:argType="long" />
+
+        <argument
+            android:name="author"
+            android:defaultValue=""
+            app:argType="string" />
+
+        <argument
+            android:name="published"
+            android:defaultValue=""
+            app:argType="string" />
+    </fragment>
 
     <fragment
         android:id="@+id/eventCreateFragment"
