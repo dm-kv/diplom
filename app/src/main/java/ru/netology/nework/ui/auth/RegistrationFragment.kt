@@ -1,6 +1,5 @@
 package ru.netology.nework.ui.auth
 
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
