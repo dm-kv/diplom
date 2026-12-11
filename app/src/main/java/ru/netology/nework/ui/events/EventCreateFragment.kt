@@ -5,8 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import dagger.hilt.android.AndroidEntryPoint
 import ru.netology.nework.databinding.FragmentEventCreateBinding
 
+@AndroidEntryPoint
 class EventCreateFragment : Fragment() {
 
     private var _binding: FragmentEventCreateBinding? = null
