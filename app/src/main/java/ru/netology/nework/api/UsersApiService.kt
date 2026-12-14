@@ -6,11 +6,10 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
-import retrofit2.http.PATCH
 import retrofit2.http.POST
-import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
+import retrofit2.http.Query
 import ru.netology.nework.data.dto.JobDto
 import ru.netology.nework.data.dto.PostDto
 import ru.netology.nework.data.dto.Token
@@ -27,20 +26,11 @@ interface UsersApiService {
         @Part file: MultipartBody.Part?,
     ): Token
 
-    @Multipart
     @POST("api/users/authentication")
     suspend fun authenticate(
-        @Part("login") login: RequestBody,
-        @Part("pass") pass: RequestBody,
+        @Query("login") login: String,
+        @Query("pass") pass: String,
     ): Token
-
-    @Multipart
-    @PATCH("api/my/profile")
-    suspend fun updateMyProfile(
-        @Part("name") name: RequestBody,
-        @Part("job") job: RequestBody?,
-        @Part file: MultipartBody.Part?,
-    ): UserDto
 
     @GET("api/users")
     suspend fun getUsers(): List<UserDto>
@@ -60,9 +50,9 @@ interface UsersApiService {
     @POST("api/my/jobs")
     suspend fun saveJob(@Body jobDto: JobDto): JobDto
 
-    @PUT("api/my/jobs/{id}")
-    suspend fun updateJob(@Path("id") id: Long, @Body jobDto: JobDto): JobDto
-
     @DELETE("api/my/jobs/{id}")
     suspend fun deleteJobById(@Path("id") id: Long)
+
+    @GET("api/my/wall")
+    suspend fun getMyWall(): List<PostDto>
 }

@@ -49,4 +49,9 @@
     <string name="job_create">Новая работа</string>
     <string name="job_edit">Редактирование работы</string>
     <string name="link">Ссылка</string>
+    <string name="add_job">Добавить работу</string>
+    <string name="edit">Редактировать</string>
+    <string name="tab_wall">Стена</string>
+    <string name="tab_jobs">Работы</string>
+    <string name="menu">Меню</string>
 </resources>

@@ -121,6 +121,10 @@
         android:label="Профиль">
 
         <action
+            android:id="@+id/action_profileFragment_to_jobCreateFragment"
+            app:destination="@id/jobCreateFragment" />
+
+        <action
             android:id="@+id/action_profileFragment_to_postsFragment"
             app:destination="@id/postsFragment"
             app:popUpTo="@id/postsFragment"

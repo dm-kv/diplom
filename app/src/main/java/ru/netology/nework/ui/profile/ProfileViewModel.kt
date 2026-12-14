@@ -1,40 +1,46 @@
 package ru.netology.nework.ui.profile
 
-import android.content.Context
-import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
 import ru.netology.nework.api.UsersApiService
-import ru.netology.nework.data.MediaHelper
 import ru.netology.nework.data.auth.AuthStore
-import ru.netology.nework.repository.AuthRepository
+import ru.netology.nework.data.dto.JobDto
+import ru.netology.nework.data.dto.Post
+import ru.netology.nework.data.dto.UserDto
+import ru.netology.nework.data.dto.toPost
 import javax.inject.Inject
+
+sealed interface ProfileState {
+    data object Loading : ProfileState
+    data class Success(val user: UserDto) : ProfileState
+    data class Error(val message: String) : ProfileState
+}
+
+sealed interface ProfileContentState {
+    data object Loading : ProfileContentState
+    data class Wall(val posts: List<Post>) : ProfileContentState
+    data class Jobs(val jobs: List<JobDto>) : ProfileContentState
+    data object Error : ProfileContentState
+}
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val authRepository: AuthRepository,
     private val usersApi: UsersApiService,
     private val authStore: AuthStore,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<ProfileState>(ProfileState.Loading)
-    val state: StateFlow<ProfileState> = _state
+    val state: StateFlow<ProfileState> = _state.asStateFlow()
 
-    private val _saved = MutableSharedFlow<Unit>()
-    val saved: SharedFlow<Unit> = _saved
-
-    private val _error = MutableSharedFlow<String?>()
-    val error: SharedFlow<String?> = _error
+    private val _content = MutableStateFlow<ProfileContentState>(ProfileContentState.Loading)
+    val content: StateFlow<ProfileContentState> = _content.asStateFlow()
 
     init {
         load()
@@ -51,59 +57,46 @@ class ProfileViewModel @Inject constructor(
             runCatching { usersApi.getUser(id) }
                 .onSuccess { _state.value = ProfileState.Success(it) }
                 .onFailure {
+                    Log.e("Profile", "load failed", it)
                     _state.value = ProfileState.Error(it.message ?: "Ошибка загрузки")
                 }
         }
     }
 
-    fun save(name: String, job: String) {
+    fun loadWall() {
         viewModelScope.launch {
-            if (name.isBlank()) {
-                _error.emit("Имя не может быть пустым")
-                return@launch
+            _content.value = ProfileContentState.Loading
+            try {
+                _content.value = ProfileContentState.Wall(usersApi.getMyWall().map { it.toPost() })
+            } catch (e: Exception) {
+                Log.e("Profile", "wall load failed", e)
+                _content.value = ProfileContentState.Error
             }
-            val updated = apiCall {
-                authRepository.updateProfile(
-                    name = name,
-                    job = job.takeIf { it.isNotBlank() },
-                    avatar = null,
-                )
-            } ?: return@launch
-            _saved.emit(Unit)
-            load()
         }
     }
 
-    fun updateAvatar(uri: Uri) {
+    fun loadJobs() {
         viewModelScope.launch {
-            val current = (_state.value as? ProfileState.Success)?.user
-            val part = MediaHelper.imageToPart(context, uri, "file")
-            if (part == null) {
-                _error.emit("Аватар должен быть в формате JPEG или PNG, не больше 2048×2048 и 15 МБ")
-                return@launch
+            _content.value = ProfileContentState.Loading
+            try {
+                _content.value = ProfileContentState.Jobs(usersApi.getMyJobs())
+            } catch (e: Exception) {
+                Log.e("Profile", "jobs load failed", e)
+                _content.value = ProfileContentState.Error
             }
-            apiCall {
-                authRepository.updateProfile(
-                    name = current?.name.orEmpty(),
-                    job = current?.job,
-                    avatar = part,
-                )
-            } ?: return@launch
-            load()
         }
     }
 
-    fun resetError() {
-        viewModelScope.launch { _error.emit(null) }
-    }
-
-    private suspend fun <T> apiCall(block: suspend () -> T): T? = try {
-        block()
-    } catch (e: HttpException) {
-        _error.emit("Ошибка сервера (${e.code()}). Проверьте данные")
-        null
-    } catch (e: Exception) {
-        _error.emit("Сетевая ошибка. Попробуйте позже")
-        null
+    fun removeJob(job: JobDto) {
+        viewModelScope.launch {
+            val current = (_content.value as? ProfileContentState.Jobs) ?: return@launch
+            _content.value = ProfileContentState.Jobs(current.jobs.filter { it.id != job.id })
+            try {
+                usersApi.deleteJobById(job.id)
+            } catch (e: Exception) {
+                Log.e("Profile", "remove job failed", e)
+                _content.value = current
+            }
+        }
     }
 }
