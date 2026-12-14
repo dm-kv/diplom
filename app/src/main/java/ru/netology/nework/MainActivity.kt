@@ -62,28 +62,32 @@ class MainActivity : AppCompatActivity() {
 
         addMenuProvider(object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                menuInflater.inflate(R.menu.menu_main, menu)
-                menu.findItem(R.id.nav_registration)?.isVisible = !authenticated
-                menu.findItem(R.id.nav_login)?.isVisible = !authenticated
+                if (authenticated) {
+                    menuInflater.inflate(R.menu.menu_user, menu)
+                    if (navController.currentDestination?.id == R.id.profileFragment) {
+                        menu.findItem(R.id.nav_profile)?.isVisible = false
+                    }
+                } else {
+                    menuInflater.inflate(R.menu.menu_guest, menu)
+                }
             }
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean =
                 when (menuItem.itemId) {
                     R.id.nav_profile -> {
                         if (authenticated) {
-                            showSignInDialog()
                             navController.navigate(R.id.profileFragment)
+                        } else {
+                            showSignInDialog()
                         }
                         true
                     }
-                    R.id.nav_registration -> {
-                        navController.navigate(R.id.registrationFragment)
+                    R.id.nav_exit -> {
+                        showLogoutDialog()
                         true
                     }
-                    R.id.nav_login -> {
-                        navController.navigate(R.id.loginFragment)
-                        true
-                    }
+                    R.id.nav_login -> { navController.navigate(R.id.loginFragment); true }
+                    R.id.nav_registration -> { navController.navigate(R.id.registrationFragment); true }
                     else -> false
                 }
         })
@@ -109,6 +113,21 @@ class MainActivity : AppCompatActivity() {
                 R.id.eventsFragment -> navController.navigate(R.id.eventCreateFragment)
             }
         }
+    }
+
+    private fun showLogoutDialog() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.logout)
+            .setMessage(R.string.logout_confirm_text)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.logout) { _, _ ->
+                lifecycleScope.launch {
+                    authStore.clear()
+                    navController.navigate(R.id.postsFragment)
+                    invalidateOptionsMenu()
+                }
+            }
+            .show()
     }
 
     private fun showSignInDialog() {

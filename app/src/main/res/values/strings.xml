@@ -54,4 +54,7 @@
     <string name="tab_wall">Стена</string>
     <string name="tab_jobs">Работы</string>
     <string name="menu">Меню</string>
+    <string name="position">Должность</string>
+    <string name="clear_finish_date">Убрать дату окончания</string>
+    <string name="logout_confirm_text">Вы действительно хотите выйти?</string>
 </resources>

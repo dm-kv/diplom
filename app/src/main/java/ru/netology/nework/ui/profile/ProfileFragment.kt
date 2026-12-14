@@ -2,19 +2,13 @@ package ru.netology.nework.ui.profile
 
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
@@ -22,7 +16,6 @@ import com.google.android.material.tabs.TabLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import ru.netology.nework.R
 import ru.netology.nework.data.auth.AuthStore
 import ru.netology.nework.databinding.FragmentProfileBinding
@@ -42,7 +35,7 @@ class ProfileFragment : Fragment() {
     lateinit var authStore: AuthStore
 
     private val postsAdapter = PostsAdapter(
-        onLikeClick = { /* у себя на стене лайк на пост: обработчик по желанию */ },
+        onLikeClick = {  },
         onEditClick = { post ->
             findNavController().navigate(
                 R.id.action_to_postCreateFragment,
@@ -57,7 +50,7 @@ class ProfileFragment : Fragment() {
                 )
             )
         },
-        onRemoveClick = { /* удаление своих постов со стены — по желанию */ },
+        onRemoveClick = { },
     )
     private val jobsAdapter = JobsAdapter(
         onRemoveClick = { job -> viewModel.removeJob(job) },
@@ -99,24 +92,6 @@ class ProfileFragment : Fragment() {
         binding.addJob.setOnClickListener {
             findNavController().navigate(R.id.action_profileFragment_to_jobCreateFragment)
         }
-
-        requireActivity().addMenuProvider(object : MenuProvider {
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                menuInflater.inflate(R.menu.menu_profile, menu)
-            }
-
-            override fun onMenuItemSelected(item: MenuItem): Boolean =
-                when (item.itemId) {
-                    R.id.action_logout -> {
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            authStore.clear()
-                            findNavController().navigate(R.id.postsFragment)
-                        }
-                        true
-                    }
-                    else -> false
-                }
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         viewModel.state.onEach { state ->
             binding.progress.isVisible = state is ProfileState.Loading

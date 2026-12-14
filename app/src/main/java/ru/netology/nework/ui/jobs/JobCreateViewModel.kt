@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ru.netology.nework.api.UsersApiService
@@ -20,17 +19,19 @@ class JobCreateViewModel @Inject constructor(
     private val usersApi: UsersApiService,
 ) : ViewModel() {
 
-    private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val saved: SharedFlow<Unit> = _saved.asSharedFlow()
-
     private val _job = MutableStateFlow<JobDto?>(null)
     val job: StateFlow<JobDto?> = _job.asStateFlow()
 
-    fun loadJob(id: Long) {
+    private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val saved: SharedFlow<Unit> = _saved
+
+    fun loadJob(jobId: Long) {
         viewModelScope.launch {
-            _job.value = runCatching {
-                usersApi.getMyJobs().firstOrNull { it.id == id }
-            }.getOrNull()
+            try {
+                _job.value = usersApi.getMyJobs().firstOrNull { it.id == jobId }
+            } catch (e: Exception) {
+                Log.e("JobCreate", "load job failed", e)
+            }
         }
     }
 
