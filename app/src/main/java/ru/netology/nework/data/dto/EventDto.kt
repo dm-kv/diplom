@@ -41,6 +41,7 @@ data class Event(
     val likedByMe: Boolean,
     val likes: Int,
     val participatedByMe: Boolean,
+    val speakerIds: List<Long> = emptyList(),
     val participants: Int,
     val attachment: Attachment? = null,
 )
@@ -60,6 +61,7 @@ fun EventDto.toEvent(): Event = Event(
     likedByMe = likedByMe,
     likes = likeOwnerIds.size,
     participatedByMe = participatedByMe,
+    speakerIds = speakerIds,
     participants = participantsIds.size,
     attachment = attachment?.let { Attachment(url = it.url, type = it.type) },
 )
@@ -77,5 +79,6 @@ fun Event.toEventDto(): EventDto = EventDto(
     coords = coords,
     link = link,
     likedByMe = likedByMe,
+    speakerIds = speakerIds,
     attachment = attachment?.let { AttachmentDto(url = it.url, type = it.type) },
 )

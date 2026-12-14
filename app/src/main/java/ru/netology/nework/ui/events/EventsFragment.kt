@@ -53,6 +53,7 @@ class EventsFragment : Fragment() {
                     "datetime" to event.datetime,
                     "type" to event.type,
                     "attachmentUrl" to event.attachment?.url,
+                    "speakerIds" to event.speakerIds.toLongArray(),
                 )
             )
         },

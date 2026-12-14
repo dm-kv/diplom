@@ -16,6 +16,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import coil.load
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -67,6 +68,7 @@ class EventCreateFragment : Fragment() {
         val datetime = requireArguments().getString("datetime").orEmpty()
         val type = requireArguments().getString("type") ?: "ONLINE"
         val attachmentUrl = requireArguments().getString("attachmentUrl")
+        val speakerIds = requireArguments().getLongArray("speakerIds")?.toList() ?: emptyList()
 
         if (eventId != 0L) {
             viewModel.loadForEdit(
@@ -79,6 +81,7 @@ class EventCreateFragment : Fragment() {
                 datetimeValue = datetime,
                 typeValue = type,
                 attachmentUrl = attachmentUrl,
+                speakerIds = speakerIds,
             )
         }
 
@@ -112,7 +115,13 @@ class EventCreateFragment : Fragment() {
             }
         }.launchIn(viewLifecycleOwner.lifecycleScope)
 
+        viewModel.selectedSpeakerIds.onEach { ids ->
+            binding.pickSpeakers.text = if (ids.isEmpty()) getString(R.string.pick_speakers)
+            else getString(R.string.pick_speakers) + " (${ids.size})"
+        }.launchIn(viewLifecycleOwner.lifecycleScope)
+
         binding.pickDatetime.setOnClickListener { showDateTimePicker() }
+        binding.pickSpeakers.setOnClickListener { showSpeakersDialog() }
 
         binding.content.doAfterTextChanged { viewModel.content.value = it?.toString().orEmpty() }
         binding.link.doAfterTextChanged { viewModel.link.value = it?.toString().orEmpty() }
@@ -157,6 +166,27 @@ class EventCreateFragment : Fragment() {
             },
             current.year, current.monthValue - 1, current.dayOfMonth
         ).show()
+    }
+
+    private fun showSpeakersDialog() {
+        val users = viewModel.users.value
+        if (users.isEmpty()) return
+
+        val names = users.map { it.name }.toTypedArray()
+        val checked = users.map { it.id in viewModel.selectedSpeakerIds.value }.toBooleanArray()
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.pick_speakers)
+            .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                viewModel.setSpeakers(
+                    users.filterIndexed { index, _ -> checked[index] }.map { it.id }
+                )
+            }
+            .show()
     }
 
     private fun observeState() {

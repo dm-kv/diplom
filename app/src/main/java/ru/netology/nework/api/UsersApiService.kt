@@ -2,6 +2,7 @@ package ru.netology.nework.api
 
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -34,4 +35,7 @@ interface UsersApiService {
         @Part("job") job: RequestBody?,
         @Part file: MultipartBody.Part?,
     ): UserDto
+
+    @GET("api/users")
+    suspend fun getUsers(): List<UserDto>
 }

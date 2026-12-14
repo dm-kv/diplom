@@ -12,10 +12,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import ru.netology.nework.api.UsersApiService
 import ru.netology.nework.data.MediaHelper
 import ru.netology.nework.data.dto.Attachment
 import ru.netology.nework.data.dto.AttachmentDto
 import ru.netology.nework.data.dto.Event
+import ru.netology.nework.data.dto.UserDto
 import ru.netology.nework.repository.EventRepository
 import java.time.Instant
 
@@ -30,6 +32,7 @@ sealed interface EventCreateState {
 class EventCreateViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val repository: EventRepository,
+    private val usersApi: UsersApiService,
 ) : ViewModel() {
 
     val content = MutableStateFlow("")
@@ -37,6 +40,12 @@ class EventCreateViewModel @Inject constructor(
     val type = MutableStateFlow("ONLINE")
     val datetime = MutableStateFlow<Instant?>(null)
     val attachment = MutableStateFlow<Uri?>(null)
+    val users = MutableStateFlow<List<UserDto>>(emptyList())
+    val selectedSpeakerIds = MutableStateFlow<List<Long>>(emptyList())
+
+    init {
+        loadUsers()
+    }
 
     var editingId: Long? = null
         private set
@@ -49,6 +58,20 @@ class EventCreateViewModel @Inject constructor(
     private val _state = MutableStateFlow<EventCreateState>(EventCreateState.Idle)
     val state: StateFlow<EventCreateState> = _state.asStateFlow()
 
+    private fun loadUsers() {
+        viewModelScope.launch {
+            try {
+                users.value = usersApi.getUsers()
+            } catch (e: Exception) {
+                Log.e("EventCreate", "users load failed", e)
+            }
+        }
+    }
+
+    fun setSpeakers(ids: List<Long>) {
+        selectedSpeakerIds.value = ids
+    }
+
     fun loadForEdit(
         eventId: Long,
         authorId: Long,
@@ -59,6 +82,7 @@ class EventCreateViewModel @Inject constructor(
         datetimeValue: String,
         typeValue: String,
         attachmentUrl: String?,
+        speakerIds: List<Long>,
     ) {
         editingId = eventId
         editingAuthorId = authorId
@@ -69,6 +93,7 @@ class EventCreateViewModel @Inject constructor(
         link.value = linkValue ?: ""
         datetime.value = runCatching { Instant.parse(datetimeValue) }.getOrNull()
         type.value = typeValue
+        selectedSpeakerIds.value = speakerIds
     }
 
     fun save() {
@@ -108,6 +133,7 @@ class EventCreateViewModel @Inject constructor(
                     participatedByMe = false,
                     participants = 0,
                     link = link.value.takeIf { it.isNotBlank() },
+                    speakerIds = selectedSpeakerIds.value,   // <-- добавить вот эту строку
                     attachment = attachmentDto?.let { Attachment(url = it.url, type = it.type) },
                 )
                 repository.save(event)
