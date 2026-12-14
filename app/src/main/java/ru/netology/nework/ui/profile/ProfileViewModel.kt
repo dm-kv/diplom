@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
-import ru.netology.nework.api.PostsApiService
+import ru.netology.nework.api.UsersApiService
 import ru.netology.nework.data.MediaHelper
 import ru.netology.nework.data.auth.AuthStore
 import ru.netology.nework.repository.AuthRepository
@@ -23,7 +23,7 @@ import javax.inject.Inject
 class ProfileViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val authRepository: AuthRepository,
-    private val postsApi: PostsApiService,
+    private val usersApi: UsersApiService,
     private val authStore: AuthStore,
 ) : ViewModel() {
 
@@ -48,7 +48,7 @@ class ProfileViewModel @Inject constructor(
                 return@launch
             }
             _state.value = ProfileState.Loading
-            runCatching { postsApi.getUser(id) }
+            runCatching { usersApi.getUser(id) }
                 .onSuccess { _state.value = ProfileState.Success(it) }
                 .onFailure {
                     _state.value = ProfileState.Error(it.message ?: "Ошибка загрузки")

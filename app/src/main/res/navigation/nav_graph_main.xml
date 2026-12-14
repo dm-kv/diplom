@@ -5,6 +5,14 @@
     android:id="@+id/nav_graph_main"
     app:startDestination="@id/postsFragment">
 
+    <action
+        android:id="@+id/action_to_postCreateFragment"
+        app:destination="@id/postCreateFragment" />
+
+    <action
+        android:id="@+id/action_to_jobCreateFragment"
+        app:destination="@id/jobCreateFragment" />
+
     <fragment
         android:id="@+id/postsFragment"
         android:name="ru.netology.nework.ui.posts.PostsFragment"
@@ -21,16 +29,13 @@
         <action
             android:id="@+id/action_postsFragment_to_profileFragment"
             app:destination="@id/profileFragment" />
-
-        <action
-            android:id="@+id/action_postsFragment_to_postCreateFragment"
-            app:destination="@id/postCreateFragment" />
     </fragment>
 
     <fragment
         android:id="@+id/eventsFragment"
         android:name="ru.netology.nework.ui.events.EventsFragment"
-        android:label="@string/events" >
+        android:label="@string/events">
+
         <action
             android:id="@+id/action_eventsFragment_to_eventCreateFragment"
             app:destination="@id/eventCreateFragment" />
@@ -39,7 +44,52 @@
     <fragment
         android:id="@+id/usersFragment"
         android:name="ru.netology.nework.ui.users.UsersFragment"
-        android:label="@string/users" />
+        android:label="@string/users">
+
+        <action
+            android:id="@+id/action_usersFragment_to_userViewFragment"
+            app:destination="@id/userViewFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/userViewFragment"
+        android:name="ru.netology.nework.ui.users.UserViewFragment"
+        android:label="Пользователь"
+        tools:layout="@layout/fragment_user_view">
+
+        <argument
+            android:name="userId"
+            app:argType="long"
+            android:defaultValue="0L" />
+
+        <argument
+            android:name="userName"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="login"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="avatar"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/jobCreateFragment"
+        android:name="ru.netology.nework.ui.jobs.JobCreateFragment"
+        android:label="Работа"
+        tools:layout="@layout/fragment_job_create">
+
+        <argument
+            android:name="jobId"
+            app:argType="long"
+            android:defaultValue="-1L" />
+    </fragment>
 
     <fragment
         android:id="@+id/loginFragment"
@@ -167,12 +217,14 @@
             app:argType="string"
             android:defaultValue="ONLINE" />
 
-        <argument android:name="attachmentUrl"
+        <argument
+            android:name="attachmentUrl"
             app:argType="string"
             android:defaultValue="@null"
             app:nullable="true" />
 
-        <argument android:name="speakerIds"
+        <argument
+            android:name="speakerIds"
             app:argType="long[]"
             android:defaultValue="@null"
             app:nullable="true" />

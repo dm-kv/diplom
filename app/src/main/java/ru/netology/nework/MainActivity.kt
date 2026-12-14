@@ -71,6 +71,7 @@ class MainActivity : AppCompatActivity() {
                 when (menuItem.itemId) {
                     R.id.nav_profile -> {
                         if (authenticated) {
+                            showSignInDialog()
                             navController.navigate(R.id.profileFragment)
                         }
                         true

@@ -45,7 +45,7 @@ class PostsFragment : Fragment() {
         },
         onEditClick = { post ->
             findNavController().navigate(
-                R.id.action_postsFragment_to_postCreateFragment,
+                R.id.action_to_postCreateFragment,
                 bundleOf(
                     "postId" to post.id,
                     "authorId" to post.authorId,

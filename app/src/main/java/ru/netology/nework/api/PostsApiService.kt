@@ -45,7 +45,4 @@ interface PostsApiService {
 
     @DELETE("api/posts/{id}/likes")
     suspend fun dislikeById(@Path("id") id: Long): PostDto
-
-    @GET("api/users/{id}")
-    suspend fun getUser(@Path("id") id: Long): UserDto
 }

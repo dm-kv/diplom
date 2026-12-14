@@ -14,7 +14,8 @@ data class PostDto(
     val mentionedMe: Boolean = false,
     val likeOwnerIds: List<Long> = emptyList(),
     val likedByMe: Boolean = false,
-    val attachment: AttachmentDto? = null
+    val attachment: AttachmentDto? = null,
+    val users: Map<String, EventUser> = emptyMap(),
 )
 
 data class AttachmentDto(

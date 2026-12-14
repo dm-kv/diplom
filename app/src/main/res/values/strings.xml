@@ -39,4 +39,14 @@
     <string name="pick_datetime">Дата и время проведения</string>
     <string name="error_event">Не удалось сохранить событие</string>
     <string name="pick_speakers">Спикеры</string>
+    <string name="company_name">Название компании</string>
+    <string name="position_name">Должность</string>
+    <string name="start_date">Дата приёма</string>
+    <string name="finish_date">Дата ухода</string>
+    <string name="pick_start_date">Выбрать дату приёма</string>
+    <string name="pick_finish_date">Выбрать дату ухода</string>
+    <string name="until_now">До сих пор</string>
+    <string name="job_create">Новая работа</string>
+    <string name="job_edit">Редактирование работы</string>
+    <string name="link">Ссылка</string>
 </resources>
