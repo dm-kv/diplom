@@ -8,6 +8,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import ru.netology.nework.api.EventsApiService
 import ru.netology.nework.api.PostsApiService
 import ru.netology.nework.api.UsersApiService
 import ru.netology.nework.data.auth.AuthInterceptor
@@ -49,4 +50,10 @@ object NetworkModule {
     @Singleton
     fun provideUsersApi(retrofit: Retrofit): UsersApiService =
         retrofit.create(UsersApiService::class.java)
+
+    @Provides
+    @Singleton
+    fun provideEventsApi(retrofit: Retrofit): EventsApiService =
+        retrofit.create(EventsApiService::class.java)
+
 }

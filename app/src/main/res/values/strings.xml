@@ -30,4 +30,12 @@
     <string name="remove_post">Удалить пост</string>
     <string name="remove_post_confirm">Вы действительно хотите удалить этот пост?</string>
     <string name="remove">Удалить</string>
+    <string name="event_online">Онлайн</string>
+    <string name="event_offline">Офлайн</string>
+    <string name="remove_event">Удалить событие</string>
+    <string name="remove_event_confirm">Вы действительно хотите удалить это событие?</string>
+    <string name="attachment">Вложение события</string>
+    <string name="event_content_hint">Описание события</string>
+    <string name="pick_datetime">Дата и время проведения</string>
+    <string name="error_event">Не удалось сохранить событие</string>
 </resources>

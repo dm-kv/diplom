@@ -30,7 +30,11 @@
     <fragment
         android:id="@+id/eventsFragment"
         android:name="ru.netology.nework.ui.events.EventsFragment"
-        android:label="@string/events" />
+        android:label="@string/events" >
+        <action
+            android:id="@+id/action_eventsFragment_to_eventCreateFragment"
+            app:destination="@id/eventCreateFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/usersFragment"
@@ -120,5 +124,52 @@
         android:id="@+id/eventCreateFragment"
         android:name="ru.netology.nework.ui.events.EventCreateFragment"
         android:label="Новое событие"
-        tools:layout="@layout/fragment_event_create" />
+        tools:layout="@layout/fragment_event_create">
+
+        <argument
+            android:name="eventId"
+            app:argType="long"
+            android:defaultValue="0L" />
+
+        <argument
+            android:name="authorId"
+            app:argType="long"
+            android:defaultValue="0L" />
+
+        <argument
+            android:name="author"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="published"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="content"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="link"
+            app:argType="string"
+            android:defaultValue="@null"
+            app:nullable="true" />
+
+        <argument
+            android:name="datetime"
+            app:argType="string"
+            android:defaultValue="" />
+
+        <argument
+            android:name="type"
+            app:argType="string"
+            android:defaultValue="ONLINE" />
+
+        <argument android:name="attachmentUrl"
+            app:argType="string"
+            android:defaultValue="@null"
+            app:nullable="true" />
+    </fragment>
 </navigation>
