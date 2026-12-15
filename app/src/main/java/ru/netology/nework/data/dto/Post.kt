@@ -13,6 +13,8 @@ data class Post(
     val likedByMe: Boolean,
     val likes: Int,
     val attachment: Attachment? = null,
+    val mentionIds: List<Long> = emptyList(),
+    val users: Map<String, EventUser> = emptyMap(),
 )
 
 data class Attachment(

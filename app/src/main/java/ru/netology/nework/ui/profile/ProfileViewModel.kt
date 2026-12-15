@@ -15,6 +15,7 @@ import ru.netology.nework.data.dto.JobDto
 import ru.netology.nework.data.dto.Post
 import ru.netology.nework.data.dto.UserDto
 import ru.netology.nework.data.dto.toPost
+import ru.netology.nework.repository.PostRepository
 import javax.inject.Inject
 
 sealed interface ProfileState {
@@ -33,6 +34,7 @@ sealed interface ProfileContentState {
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val usersApi: UsersApiService,
+    private val postsRepository: PostRepository,
     private val authStore: AuthStore,
 ) : ViewModel() {
 
@@ -83,6 +85,63 @@ class ProfileViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("Profile", "jobs load failed", e)
                 _content.value = ProfileContentState.Error
+            }
+        }
+    }
+
+    fun likeById(post: Post) {
+        val current = (_content.value as? ProfileContentState.Wall) ?: return
+        _content.value = ProfileContentState.Wall(
+            current.posts.map {
+                if (it.id == post.id) it.copy(likedByMe = true, likes = it.likes + 1) else it
+            }
+        )
+        viewModelScope.launch {
+            try {
+                val updated = postsRepository.likeById(post.id)
+                val fresh = (_content.value as? ProfileContentState.Wall) ?: return@launch
+                _content.value = ProfileContentState.Wall(
+                    fresh.posts.map { if (it.id == updated.id) updated else it }
+                )
+            } catch (e: Exception) {
+                Log.e("Profile", "like failed", e)
+                _content.value = current
+            }
+        }
+    }
+
+    fun dislikeById(post: Post) {
+        val current = (_content.value as? ProfileContentState.Wall) ?: return
+        _content.value = ProfileContentState.Wall(
+            current.posts.map {
+                if (it.id == post.id) it.copy(likedByMe = false, likes = (it.likes - 1).coerceAtLeast(0)) else it
+            }
+        )
+        viewModelScope.launch {
+            try {
+                val updated = postsRepository.dislikeById(post.id)
+                val fresh = (_content.value as? ProfileContentState.Wall) ?: return@launch
+                _content.value = ProfileContentState.Wall(
+                    fresh.posts.map { if (it.id == updated.id) updated else it }
+                )
+            } catch (e: Exception) {
+                Log.e("Profile", "dislike failed", e)
+                _content.value = current
+            }
+        }
+    }
+
+    fun removeById(post: Post) {
+        val current = (_content.value as? ProfileContentState.Wall) ?: return
+        val original = current.posts
+        _content.value = ProfileContentState.Wall(original.filter { it.id != post.id })
+
+        viewModelScope.launch {
+            try {
+                postsRepository.deleteById(post.id)
+            } catch (e: Exception) {
+                Log.e("Profile", "remove failed", e)
+                _content.value = ProfileContentState.Wall(original)
             }
         }
     }

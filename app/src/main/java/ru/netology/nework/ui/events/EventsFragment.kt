@@ -35,6 +35,12 @@ class EventsFragment : Fragment() {
     private var lastFirstId: Long = -1L
 
     private val adapter = EventsAdapter(
+        onEventClick = { event ->
+            findNavController().navigate(
+                R.id.action_eventsFragment_to_eventDetailFragment,
+                bundleOf("eventId" to event.id)
+            )
+        },
         onLikeClick = { event ->
             if (!authenticated) {
                 showSignInDialog()

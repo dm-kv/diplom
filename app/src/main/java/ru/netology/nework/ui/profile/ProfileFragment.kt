@@ -5,19 +5,25 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import ru.netology.nework.R
 import ru.netology.nework.data.auth.AuthStore
+import ru.netology.nework.data.dto.Post
 import ru.netology.nework.databinding.FragmentProfileBinding
 import ru.netology.nework.ui.jobs.JobsAdapter
 import ru.netology.nework.ui.posts.PostsAdapter
@@ -34,12 +40,24 @@ class ProfileFragment : Fragment() {
     @Inject
     lateinit var authStore: AuthStore
 
+    private var authenticated: Boolean = false
+
     private val postsAdapter = PostsAdapter(
-        onLikeClick = {  },
+        onPostClick = { post ->
+            findNavController().navigate(
+                R.id.action_postsFragment_to_postDetailFragment,
+                bundleOf("postId" to post.id)
+            )
+        },
+        onLikeClick = { post ->
+            if (!authenticated) {
+                showSignInDialog()
+            } else if (post.likedByMe) viewModel.dislikeById(post) else viewModel.likeById(post)
+        },
         onEditClick = { post ->
             findNavController().navigate(
                 R.id.action_to_postCreateFragment,
-                androidx.core.os.bundleOf(
+                bundleOf(
                     "postId" to post.id,
                     "authorId" to post.authorId,
                     "author" to post.author,
@@ -50,7 +68,7 @@ class ProfileFragment : Fragment() {
                 )
             )
         },
-        onRemoveClick = { },
+        onRemoveClick = { post -> showRemoveDialog(post) },
     )
     private val jobsAdapter = JobsAdapter(
         onRemoveClick = { job -> viewModel.removeJob(job) },
@@ -70,6 +88,15 @@ class ProfileFragment : Fragment() {
 
         binding.list.layoutManager = LinearLayoutManager(requireContext())
         binding.list.adapter = postsAdapter
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                authStore.auth.collect { state ->
+                    authenticated = state.authenticated
+                    postsAdapter.currentUserId = state.id
+                }
+            }
+        }
 
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.tab_wall))
         binding.tabs.addTab(binding.tabs.newTab().setText(R.string.tab_jobs))
@@ -115,6 +142,30 @@ class ProfileFragment : Fragment() {
                 else -> {}
             }
         }.launchIn(viewLifecycleOwner.lifecycleScope)
+
+        viewModel.loadWall()
+    }
+
+    private fun showSignInDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.sign_in_required)
+            .setMessage(R.string.sign_in_required_text)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.sign_in) { _, _ ->
+                findNavController().navigate(R.id.loginFragment)
+            }
+            .show()
+    }
+
+    private fun showRemoveDialog(post: Post) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.remove_post)
+            .setMessage(R.string.remove_post_confirm)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.remove) { _, _ ->
+                viewModel.removeById(post)
+            }
+            .show()
     }
 
     override fun onResume() {

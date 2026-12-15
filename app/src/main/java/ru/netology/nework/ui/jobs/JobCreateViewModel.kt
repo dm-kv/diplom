@@ -40,7 +40,7 @@ class JobCreateViewModel @Inject constructor(
 
         val editingId = _job.value?.id ?: 0L
         val dto = JobDto(
-            id = 0L,
+            id = editingId,
             name = name,
             position = position,
             link = link.ifBlank { null },
@@ -50,9 +50,6 @@ class JobCreateViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                if (editingId != 0L) {
-                    usersApi.deleteJobById(editingId)
-                }
                 usersApi.saveJob(dto)
                 _saved.tryEmit(Unit)
             } catch (e: Exception) {

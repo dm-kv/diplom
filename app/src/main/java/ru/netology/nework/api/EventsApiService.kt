@@ -36,4 +36,7 @@ interface EventsApiService {
 
     @DELETE("api/events/{id}/likes")
     suspend fun dislikeById(@Path("id") id: Long): EventDto
+
+    @GET("api/events/{id}")
+    suspend fun getEventById(@Path("id") id: Long): EventDto
 }

@@ -1,5 +1,7 @@
 package ru.netology.nework.ui.posts
 
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -17,6 +19,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class PostsAdapter(
+    private val onPostClick: (Post) -> Unit,
     private val onLikeClick: (Post) -> Unit,
     private val onEditClick: (Post) -> Unit,
     private val onRemoveClick: (Post) -> Unit,
@@ -28,7 +31,7 @@ class PostsAdapter(
         val binding = ItemPostBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        return PostViewHolder(binding, onLikeClick, onEditClick, onRemoveClick)
+        return PostViewHolder(binding, onPostClick, onLikeClick, onEditClick, onRemoveClick)
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
@@ -37,6 +40,7 @@ class PostsAdapter(
 
     class PostViewHolder(
         private val binding: ItemPostBinding,
+        private val onPostClick: (Post) -> Unit,
         private val onLikeClick: (Post) -> Unit,
         private val onEditClick: (Post) -> Unit,
         private val onRemoveClick: (Post) -> Unit,
@@ -57,19 +61,25 @@ class PostsAdapter(
                     error(R.drawable.ic_account)
                 }
 
-                Log.d("PostAdapter", "attachment url = '${post.attachment?.url}'")
-
                 if (post.attachment != null) {
                     attachment.isVisible = true
                     attachment.load(post.attachment.url) {
                         placeholder(R.drawable.ic_account)
                         error(R.drawable.ic_account)
-                        listener(onError = { _, result ->
-                            Log.e("PostAdapter", "image load failed: ${post.attachment.url}", result.throwable)
+                        listener(onError = { _, _ ->
+                            Log.e("PostAdapter", "image load failed: ${post.attachment?.url}")
                         })
                     }
                 } else {
                     attachment.isVisible = false
+                }
+
+                if (post.link.isNullOrBlank()) {
+                    link.isVisible = false
+                } else {
+                    link.isVisible = true
+                    link.text = post.link
+                    link.setOnClickListener { openInBrowser(post.link!!) }
                 }
 
                 like.setImageResource(
@@ -91,7 +101,14 @@ class PostsAdapter(
                         }
                     }.show()
                 }
+
+                root.setOnClickListener { onPostClick(post) }
             }
+        }
+
+        private fun openInBrowser(url: String) {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            binding.root.context.startActivity(intent)
         }
     }
 

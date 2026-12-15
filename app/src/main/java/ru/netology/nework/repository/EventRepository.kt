@@ -13,4 +13,5 @@ interface EventRepository {
     suspend fun dislikeById(id: Long): Event
     suspend fun deleteById(id: Long)
     suspend fun uploadMedia(part: MultipartBody.Part): MediaUpload
+    suspend fun getEventById(id: Long): Event
 }

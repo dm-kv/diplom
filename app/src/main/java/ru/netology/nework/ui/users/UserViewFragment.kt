@@ -13,6 +13,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import coil.load
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
@@ -41,9 +42,16 @@ class UserViewFragment : Fragment() {
     private var authenticated: Boolean = false
 
     private val postsAdapter = PostsAdapter(
+        onPostClick = { post ->
+            findNavController().navigate(
+                R.id.action_postsFragment_to_postDetailFragment,
+                bundleOf("postId" to post.id)
+            )
+        },
         onLikeClick = { post ->
-            if (authenticated) {
+            if (!authenticated) {
                 showSignInDialog()
+            } else {
                 if (post.likedByMe) viewModel.dislikeById(post) else viewModel.likeById(post)
             }
         },
@@ -92,6 +100,7 @@ class UserViewFragment : Fragment() {
         binding.name.text = requireArguments().getString("userName").orEmpty()
         binding.login.text = requireArguments().getString("login").orEmpty()
 
+        binding.list.layoutManager = LinearLayoutManager(requireContext())
         binding.list.adapter = postsAdapter
 
         viewLifecycleOwner.lifecycleScope.launch {

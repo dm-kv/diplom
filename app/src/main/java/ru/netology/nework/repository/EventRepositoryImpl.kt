@@ -40,4 +40,8 @@ class EventRepositoryImpl @Inject constructor(
 
     override suspend fun uploadMedia(part: MultipartBody.Part): MediaUpload =
         mediaApi.uploadMedia(part)
+
+    override suspend fun getEventById(id: Long): Event =
+        api.getEventById(id).toEvent()
+
 }

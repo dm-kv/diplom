@@ -38,4 +38,5 @@ class PostRepositoryImpl @Inject constructor(
     override suspend fun uploadMedia(part: MultipartBody.Part): MediaUpload =
         api.uploadMedia(part)
 
+    override suspend fun getById(id: Long): Post = api.getPostById(id).toPost()
 }

@@ -1,5 +1,7 @@
 package ru.netology.nework.ui.events
 
+import android.content.Intent
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.PopupMenu
@@ -16,6 +18,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 class EventsAdapter(
+    private val onEventClick: (Event) -> Unit,
     private val onLikeClick: (Event) -> Unit,
     private val onEditClick: (Event) -> Unit,
     private val onRemoveClick: (Event) -> Unit,
@@ -27,7 +30,7 @@ class EventsAdapter(
         val binding = ItemEventBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
-        return EventViewHolder(binding, onLikeClick, onEditClick, onRemoveClick)
+        return EventViewHolder(binding, onEventClick, onLikeClick, onEditClick, onRemoveClick)
     }
 
     override fun onBindViewHolder(holder: EventViewHolder, position: Int) {
@@ -36,6 +39,7 @@ class EventsAdapter(
 
     class EventViewHolder(
         private val binding: ItemEventBinding,
+        private val onEventClick: (Event) -> Unit,
         private val onLikeClick: (Event) -> Unit,
         private val onEditClick: (Event) -> Unit,
         private val onRemoveClick: (Event) -> Unit,
@@ -76,6 +80,7 @@ class EventsAdapter(
                 } else {
                     link.isVisible = true
                     link.text = event.link
+                    link.setOnClickListener { openInBrowser(event.link!!) }
                 }
 
                 like.setImageResource(
@@ -96,7 +101,14 @@ class EventsAdapter(
                         }
                     }.show()
                 }
+
+                root.setOnClickListener { onEventClick(event) }
             }
+        }
+
+        private fun openInBrowser(url: String) {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            binding.root.context.startActivity(intent)
         }
     }
 

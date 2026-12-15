@@ -13,4 +13,5 @@ interface PostRepository {
     suspend fun deleteById(id: Long)
     suspend fun dislikeById(id: Long): Post
     suspend fun uploadMedia(part: MultipartBody.Part): MediaUpload
+    suspend fun getById(id: Long): Post
 }

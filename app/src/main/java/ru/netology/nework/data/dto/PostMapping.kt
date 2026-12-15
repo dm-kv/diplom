@@ -13,6 +13,8 @@ fun PostDto.toPost(): Post = Post(
     likedByMe = likedByMe,
     likes = likeOwnerIds.size,
     attachment = attachment?.let { Attachment(url = it.url, type = it.type) },
+    mentionIds = mentionIds,
+    users = users,
 )
 
 fun Post.toPostDto(): PostDto = PostDto(
@@ -28,4 +30,5 @@ fun Post.toPostDto(): PostDto = PostDto(
     likedByMe = likedByMe,
     likeOwnerIds = emptyList(),
     attachment = attachment?.let { AttachmentDto(url = it.url, type = it.type) },
+    mentionIds = mentionIds,
 )

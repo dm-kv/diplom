@@ -57,4 +57,13 @@
     <string name="position">Должность</string>
     <string name="clear_finish_date">Убрать дату окончания</string>
     <string name="logout_confirm_text">Вы действительно хотите выйти?</string>
+    <string name="searching_job">В поиске работы</string>
+    <string name="mentioned_users">Упомянутые пользователи</string>
+    <string name="location">Место: %1$.4f, %2$.4f</string>
+    <string name="event_type_online">Онлайн</string>
+    <string name="event_type_offline">Офлайн</string>
+    <string name="event_datetime">Проведение: %1$s</string>
+    <string name="speakers">Спикеры</string>
+    <string name="participants">Участники</string>
+    <string name="participants_count">Участников: %1$d</string>
 </resources>

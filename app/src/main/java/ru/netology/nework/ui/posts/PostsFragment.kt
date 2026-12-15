@@ -37,7 +37,15 @@ class PostsFragment : Fragment() {
     @Inject
     lateinit var authStore: AuthStore
 
+    private var authenticated: Boolean = false
+
     private val adapter = PostsAdapter(
+        onPostClick = { post ->
+            findNavController().navigate(
+                R.id.action_postsFragment_to_postDetailFragment,
+                bundleOf("postId" to post.id)
+            )
+        },
         onLikeClick = { post ->
             if (!authenticated) {
                 showSignInDialog()
@@ -60,8 +68,6 @@ class PostsFragment : Fragment() {
         onRemoveClick = { post -> showRemoveDialog(post) },
     )
 
-    private var authenticated: Boolean = false
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -80,10 +86,7 @@ class PostsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 authStore.auth.collect { state ->
-                    val newState = state.authenticated
-                    if (newState != authenticated) {
-                        authenticated = newState
-                    }
+                    authenticated = state.authenticated
                     adapter.currentUserId = state.id
                 }
             }
